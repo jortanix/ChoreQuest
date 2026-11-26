@@ -1,5 +1,7 @@
 ﻿import { useCallback, useMemo, useRef, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import type { NfcScanState, ParsedNfcRecord } from '../types/nfc'
+import { readNativeTag, isNativeNfcSupported } from '../lib/nfcNative'
 
 type UseNfcScannerResult = {
     scanState: NfcScanState
@@ -7,6 +9,7 @@ type UseNfcScannerResult = {
     startScan: (taskId?: string) => Promise<void>
     cancelScan: () => void
     resetScan: () => void
+    stopNativeScan: () => Promise<void>
 }
 
 function getErrorMessage(error: unknown) {
@@ -86,24 +89,86 @@ function parseNdefRecord(record: NDEFRecord): ParsedNfcRecord {
 export function useNfcScanner(): UseNfcScannerResult {
     const [scanState, setScanState] = useState<NfcScanState>({ status: 'idle' })
     const abortControllerRef = useRef<AbortController | null>(null)
+    const scanningRef = useRef(false)
+
+    const isNative = useMemo(
+        () => typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform(),
+        []
+    )
 
     const isSupported = useMemo(() => {
-        return typeof window !== 'undefined' && 'NDEFReader' in window
+        if (typeof window === 'undefined') return false
+        if (isNative) return true // le support réel est confirmé à l'exécution de startScan
+        return 'NDEFReader' in window
+    }, [isNative])
+
+    const stopNativeScan = useCallback(async () => {
+        if (!scanningRef.current) return
+        scanningRef.current = false
+        try {
+            const { CapacitorNfc } = await import('@capgo/capacitor-nfc')
+            await CapacitorNfc.stopScanning()
+        } catch {
+            // ignore
+        }
     }, [])
 
     const cancelScan = useCallback(() => {
         abortControllerRef.current?.abort()
         abortControllerRef.current = null
+        scanningRef.current = false
         setScanState({ status: 'idle' })
     }, [])
 
     const resetScan = useCallback(() => {
         abortControllerRef.current?.abort()
         abortControllerRef.current = null
+        scanningRef.current = false
         setScanState({ status: 'idle' })
     }, [])
 
     const startScan = useCallback(async (taskId?: string) => {
+        if (isNative) {
+            // ---- Mode app native (iOS / Android) : plugin Capacitor ----
+            if (!(await isNativeNfcSupported())) {
+                setScanState({
+                    status: 'unsupported',
+                    taskId,
+                    message: 'Ce téléphone n’a pas de lecteur NFC.',
+                })
+                return
+            }
+
+            setScanState({ status: 'scanning', taskId })
+            scanningRef.current = true
+
+            try {
+                const tag = await readNativeTag()
+                setScanState({
+                    status: 'success',
+                    taskId,
+                    tagId: tag.id,
+                    tagLabel: tag.tagLabel,
+                    records: tag.records,
+                    scannedAt: new Date().toISOString(),
+                })
+            } catch (error) {
+                const message = getErrorMessage(error)
+                setScanState({
+                    status: 'error',
+                    taskId,
+                    message:
+                        message === 'Une erreur inconnue est survenue.'
+                            ? 'Scan NFC annulé ou échoué.'
+                            : message,
+                })
+            } finally {
+                scanningRef.current = false
+            }
+            return
+        }
+
+        // ---- Mode navigateur : Web NFC (NDEFReader) ----
         if (!isSupported) {
             setScanState({
                 status: 'unsupported',
@@ -193,7 +258,7 @@ export function useNfcScanner(): UseNfcScannerResult {
                 message,
             })
         }
-    }, [isSupported])
+    }, [isSupported, isNative])
 
     return {
         scanState,
@@ -201,5 +266,6 @@ export function useNfcScanner(): UseNfcScannerResult {
         startScan,
         cancelScan,
         resetScan,
+        stopNativeScan,
     }
 }

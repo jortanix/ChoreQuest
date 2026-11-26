@@ -1,0 +1,21 @@
+# Caddyfile — proxy HTTPS vers le backend Django (gunicorn sur 8000)
+{$DOMAIN} {
+    encode gzip
+
+    # API
+    handle_path /api/* {
+        reverse_proxy web:8000 { header_up X-Forwarded-Proto https }
+    }
+
+    # Admin Django
+    handle_path /admin/* {
+        reverse_proxy web:8000 { header_up X-Forwarded-Proto https }
+    }
+
+    # Fichiers statiques Django (collectstatic)
+    handle {
+        file_server {
+            root /app/staticfiles
+        }
+    }
+}

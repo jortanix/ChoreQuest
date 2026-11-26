@@ -1,0 +1,6 @@
+# Les scripts shell doivent rester en LF (sinon sh échoue dans les conteneurs Linux)
+*.sh text eol=lf
+
+# Fichiers générés / binaires
+*.min.js -text
+*.map -text

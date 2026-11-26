@@ -1,0 +1,55 @@
+# Déploiement production ChoreQuest (Oracle Cloud / VM compatible)
+# Usage : docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-chorequest}
+      POSTGRES_USER: ${POSTGRES_USER:-chorequest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chorequest}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DATABASE_URL: postgres://${POSTGRES_USER:-chorequest}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-chorequest}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    volumes:
+      - staticfiles:/app/staticfiles
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  # Terminaison HTTPS automatique avec Let's Encrypt
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - staticfiles:/app/staticfiles:ro
+      - caddy_data:/data
+
+volumes:
+  pgdata:
+  staticfiles:
+  caddy_data:

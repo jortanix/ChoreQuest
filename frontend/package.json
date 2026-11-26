@@ -10,9 +10,17 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:ui": "vitest --ui"
+    "test:ui": "vitest --ui",
+    "cap:sync": "npm run build && cap sync",
+    "cap:ios": "npm run build && cap add ios && cap sync ios",
+    "cap:android": "npm run build && cap add android && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capgo/capacitor-nfc": "^8.3.11",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   },
