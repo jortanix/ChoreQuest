@@ -3,11 +3,13 @@
 type AppHeaderProps = {
     theme: ThemeMode
     onToggleTheme: () => void
+    onLogout: () => void
 }
 
 export default function AppHeader({
                                       theme,
                                       onToggleTheme,
+                                      onLogout,
                                   }: AppHeaderProps) {
     return (
         <header className="topbar">
@@ -33,6 +35,15 @@ export default function AppHeader({
 
                 <button className="icon-btn" aria-label="Favoris">
                     ♡
+                </button>
+
+                <button
+                    className="icon-btn"
+                    onClick={onLogout}
+                    aria-label="Se déconnecter"
+                    title="Se déconnecter"
+                >
+                    ⏻
                 </button>
             </div>
         </header>

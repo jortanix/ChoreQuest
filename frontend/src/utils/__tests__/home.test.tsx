@@ -1,21 +1,6 @@
 ﻿import { describe, it, expect } from 'vitest'
-import type { Task, CompletionEvent } from '../../types'
-import {
-    getTodayPoints,
-    getBestLiveStreak,
-    getFeaturedTasks,
-    getHotStreakTasks,
-} from '../home'
-
-const makeTask = (overrides: Partial<Task> = {}): Task => ({
-    id: 't1',
-    title: 'Test',
-    description: '',
-    frequency: 'daily',
-    points: 10,
-    dueLabel: "aujourd'hui",
-    ...overrides,
-})
+import type { CompletionEvent } from '../../types'
+import { getTodayPoints } from '../home'
 
 describe('home utils', () => {
     it('calcule correctement les points du jour', () => {

@@ -7,8 +7,13 @@ export const clearAccessToken = ()         => { _token = null }
 export const getAccessToken  = ()          => _token
 
 export class ApiError extends Error {
-  constructor(public status: number, public detail: unknown) {
+  status: number
+  detail: unknown
+
+  constructor(status: number, detail: unknown) {
     super(`API error ${status}`)
+    this.status = status
+    this.detail = detail
   }
 }
 

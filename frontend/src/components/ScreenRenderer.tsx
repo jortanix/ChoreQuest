@@ -1,22 +1,21 @@
 import type { Screen } from '../types/app'
+import type { ToastType } from '../types/toast'
 import { HomeScreen } from '../screens/HomeScreen'
 import TaskFormScreen     from '../screens/TaskFormScreen'
 import CalendarScreen     from '../screens/CalendarScreen'
 import AchievementsScreen from '../screens/AchievementsScreen'
 import TeamScreen         from '../screens/TeamScreen'
 
-type ToastType = 'success' | 'error' | 'default'
-
 type Props = {
     activeScreen:   Screen
-    onShowToast:    (msg: string, type: ToastType) => void
+    onShowToast:    (msg: string, type?: ToastType) => void
     onChangeScreen: (screen: Screen) => void
 }
 
 export default function ScreenRenderer({ activeScreen, onShowToast, onChangeScreen }: Props) {
     switch (activeScreen) {
         case 'home':
-            return <HomeScreen onShowToast={onShowToast} onChangeScreen={onChangeScreen} />
+            return <HomeScreen />
         case 'add':
             return (
                 <TaskFormScreen
@@ -35,7 +34,7 @@ export default function ScreenRenderer({ activeScreen, onShowToast, onChangeScre
                 />
             )
         case 'achievements':
-            return <AchievementsScreen />
+            return <AchievementsScreen onGoHome={() => onChangeScreen('home')} />
         case 'team':
             return <TeamScreen />
         default:

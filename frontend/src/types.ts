@@ -15,9 +15,9 @@ export type TaskCategory =
     | 'general'
 
 export interface NfcBinding {
-    id?: number
-    taskId?: number
-    task_id?: number
+    id?: string
+    taskId?: string
+    task_id?: string
     tagId?: string
     tag_id?: string
     tagLabel?: string
@@ -27,14 +27,14 @@ export interface NfcBinding {
 }
 
 export interface CompletionEvent {
-    id: number | string
-    taskId?: number | string
-    task_id?: number | string
+    id: string
+    taskId?: string
+    task_id?: string
     taskTitle: string
     task_title?: string
     assignee: string
     points: number
-    completedAt?: string
+    completedAt: string
     completed_at?: string
     frequency: TaskFrequency
     needsNfc?: boolean
@@ -42,7 +42,7 @@ export interface CompletionEvent {
 }
 
 export interface Task {
-    id: number | string
+    id: string
     title: string
     description: string
     frequency: TaskFrequency

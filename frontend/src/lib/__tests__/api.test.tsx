@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { setAccessToken } from "../api"
 
-global.fetch = vi.fn()
-const mockFetch = global.fetch as ReturnType<typeof vi.fn>
+const mockFetch = vi.fn()
+vi.stubGlobal("fetch", mockFetch)
 
 beforeEach(() => {
     vi.clearAllMocks()
