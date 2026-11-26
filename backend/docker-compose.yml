@@ -15,6 +15,9 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    # VM à 1 Go (E2.1.Micro) : limiter Postgres pour laisser de la RAM à Django
+    shm_size: 128mb
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=50"]
 
   web:
     build: .
@@ -28,6 +31,8 @@ services:
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
       DATABASE_URL: postgres://${POSTGRES_USER:-chorequest}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-chorequest}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      # 1 Go de RAM sur E2.1.Micro : limiter les workers gunicorn
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
     volumes:
       - staticfiles:/app/staticfiles
     ports:
