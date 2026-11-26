@@ -95,9 +95,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Sécurité production (derrière nginx/Caddy en HTTPS)
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "true").lower() in ("1", "true", "yes")
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    _secure_ssl = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "true").lower() in ("1", "true", "yes")
+    SECURE_SSL_REDIRECT = _secure_ssl
+    # En mode HTTP (IP brute, sans domaine), les cookies sécurisés casseraient l'admin :
+    # passer DJANGO_SECURE_SSL_REDIRECT=false désactive aussi ces cookies.
+    SESSION_COOKIE_SECURE = _secure_ssl
+    CSRF_COOKIE_SECURE = _secure_ssl
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",

@@ -1,0 +1,16 @@
+# Override compose pour déploiement SANS domaine (test initial sur IP brute en HTTP).
+# Usage :
+#   sudo docker compose --env-file .env.production \
+#     -f docker-compose.yml -f docker-compose.http.yml up -d --build
+#
+# - Caddy est désactivé (pas de domaine → pas de Let's Encrypt)
+# - Django est exposé directement sur le port 80 (HTTP)
+# À utiliser uniquement pour les tests ; dès qu'un domaine est acheté,
+# revenez à docker-compose.yml seul (HTTPS automatique).
+services:
+  caddy:
+    profiles: ["avec-domaine"]
+
+  web:
+    ports:
+      - "0.0.0.0:80:8000"
